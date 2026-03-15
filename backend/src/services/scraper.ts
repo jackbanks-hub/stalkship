@@ -81,6 +81,7 @@ export async function scrapeAds(keywords: string[]): Promise<ScrapedAd[]> {
 
           const id =
             item.id ??
+            item.ad_archive_id ??
             item.ad_id ??
             item.adArchiveID ??
             "";
@@ -122,12 +123,17 @@ export async function scrapeAds(keywords: string[]): Promise<ScrapedAd[]> {
             item.cta_url ??
             "";
 
-          // Facebook Ad Library snapshot URL (for \"View Ad\" in library)
-          const adLibraryUrl =
-            item.snapshot_url ??
-            item.ad_snapshot_url ??
-            item.ad_archive_url ??
+          const adArchiveId =
+            item.ad_archive_id ??
+            item.ad_id ??
+            item.id ??
+            item.adArchiveID ??
             "";
+
+          // Always construct public Ad Library URL from archive/ad id.
+          const adLibraryUrl = adArchiveId
+            ? `https://www.facebook.com/ads/library/?id=${String(adArchiveId)}`
+            : "";
 
           const pageName =
             item.pageName ??
@@ -168,6 +174,9 @@ export async function scrapeAds(keywords: string[]): Promise<ScrapedAd[]> {
       console.log(
         `[2/3] Mapped ${mapped.length} ads into ScrapedAd objects`
       );
+      if (mapped[0]?.adLibraryUrl) {
+        console.log(`[2/3] adLibraryUrl sample: ${mapped[0].adLibraryUrl}`);
+      }
 
       return mapped;
     } catch (err) {
