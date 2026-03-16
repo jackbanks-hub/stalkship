@@ -7,6 +7,9 @@ interface ScrapedAd {
   adTitle?: string;
   adBody?: string;
   imageUrl?: string;
+  videoUrl?: string | null;
+  mediaType: string;
+  isCarousel: boolean;
   adUrl?: string;
   pageName?: string;
   startDate?: string;
@@ -26,6 +29,24 @@ interface AnalyzeResponse {
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+function ExternalLinkIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M7 13 14 6" />
+      <path d="M8 6h6v6" />
+      <path d="M14 10v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
+    </svg>
+  );
+}
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
@@ -148,42 +169,71 @@ export default function Home() {
             ))}
           </div>
 
-          <h2>Top Matching Ads</h2>
+          <h2>Ad Results</h2>
           {data.results.length === 0 && (
             <p className="status">No matching ads found for those keywords.</p>
           )}
-          {data.results.map((r) => (
-            <div key={`${r.ad.id}-${r.rank}`} className="card">
-              <div className="card-image-wrapper">
-                <span className="card-rank">{r.rank}</span>
-                {r.ad.imageUrl && (
-                  <img src={r.ad.imageUrl} alt={r.ad.adTitle || "Ad image"} />
-                )}
-              </div>
-              <div className="card-body">
-                <h3>{r.ad.pageName || r.ad.adTitle || "Unknown Page"}</h3>
-                {r.ad.adBody && <p>{r.ad.adBody}</p>}
-                <div className="card-meta">
-                  <span className="score-badge">{r.score}/100</span>
-                  {r.ad.startDate && <span>Started: {r.ad.startDate}</span>}
-                  {r.ad.adLibraryUrl && (
-                    <a
-                      href={r.ad.adLibraryUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      View Ad
-                    </a>
-                  )}
-                  {r.ad.adUrl && (
-                    <a href={r.ad.adUrl} target="_blank" rel="noreferrer">
-                      View Product
-                    </a>
+          <div className="results-grid">
+            {data.results.map((r) => (
+              <article key={`${r.ad.id}-${r.rank}`} className="card">
+                <div className="card-image-wrapper">
+                  <span className="card-rank">{r.rank}</span>
+                  {r.ad.imageUrl ? (
+                    <img
+                      src={r.ad.imageUrl}
+                      alt={r.ad.adTitle || "Ad image"}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.src =
+                          "https://placehold.co/600x400?text=Ad+Preview";
+                      }}
+                    />
+                  ) : (
+                    <div className="card-image-placeholder">
+                      <span>No Preview Available</span>
+                    </div>
                   )}
                 </div>
-              </div>
-            </div>
-          ))}
+                <div className="card-body">
+                  <h3>{r.ad.pageName || r.ad.adTitle || "Unknown Page"}</h3>
+                  <div className="card-date">
+                    {r.ad.startDate ? `Started: ${r.ad.startDate}` : "Date unavailable"}
+                  </div>
+                  {r.ad.adBody && <p>{r.ad.adBody}</p>}
+                  <div className="card-footer">
+                    <span className="score-badge">{r.score}/100</span>
+                    <div className="card-actions">
+                      {r.ad.adLibraryUrl && (
+                        <a
+                          className="card-btn card-btn-primary"
+                          href={r.ad.adLibraryUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ExternalLinkIcon />
+                          <span>View Ad</span>
+                        </a>
+                      )}
+                      {(r.ad.pageUrl || r.ad.adUrl) && (
+                        <a
+                          className="card-btn card-btn-secondary"
+                          href={r.ad.pageUrl || r.ad.adUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ExternalLinkIcon />
+                          <span>Visit Page</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       )}
     </main>

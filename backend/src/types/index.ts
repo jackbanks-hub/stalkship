@@ -3,11 +3,14 @@ export interface ScrapedAd {
   adTitle?: string;
   adBody?: string;
   imageUrl?: string;
+  videoUrl?: string | null;
+  mediaType: string;
+  isCarousel: boolean;
   adUrl?: string;
   pageName?: string;
   startDate?: string;
   pageUrl?: string;
-   adLibraryUrl?: string;
+  adLibraryUrl?: string;
 }
 
 export interface RankedResult {
