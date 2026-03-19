@@ -1,241 +1,235 @@
-"use client";
-
-import { useState, useRef, type FormEvent, type DragEvent } from "react";
-
-interface ScrapedAd {
-  id: string;
-  adTitle?: string;
-  adBody?: string;
-  imageUrl?: string;
-  videoUrl?: string | null;
-  mediaType: string;
-  isCarousel: boolean;
-  adUrl?: string;
-  pageName?: string;
-  startDate?: string;
-  pageUrl?: string;
-  adLibraryUrl?: string;
-}
-
-interface RankedResult {
-  rank: number;
-  score: number;
-  ad: ScrapedAd;
-}
-
-interface AnalyzeResponse {
-  keywords: string[];
-  results: RankedResult[];
-}
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-
-function ExternalLinkIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d="M7 13 14 6" />
-      <path d="M8 6h6v6" />
-      <path d="M14 10v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
-    </svg>
-  );
-}
+import Link from "next/link";
+import VisualNavbar from "./components/VisualNavbar";
 
 export default function Home() {
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const [data, setData] = useState<AnalyzeResponse | null>(null);
-  const [dragActive, setDragActive] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const howItWorks = [
+    {
+      step: "01",
+      title: "Drop Your Product Image",
+      description:
+        "Drag and drop any product photo. Our pipeline identifies and converts it into high-intent search keywords.",
+    },
+    {
+      step: "02",
+      title: "Discover Every Advertiser",
+      description:
+        "Find active competitors running ads on that exact product across current Facebook Ad Library inventory.",
+    },
+    {
+      step: "03",
+      title: "Analyze Ad Performance",
+      description:
+        "Inspect creatives, pages, links, and media formats to understand how winning advertisers position products.",
+    },
+    {
+      step: "04",
+      title: "Find Winning Products",
+      description:
+        "Use ad volume and creative overlap to validate whether a product is scaling, testing, or fading out.",
+    },
+  ];
 
-  function handleFile(f: File) {
-    if (preview) URL.revokeObjectURL(preview);
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
-    setData(null);
-    setError("");
-    setStatus("");
-  }
+  const liveCards = [
+    {
+      name: "Competitor A",
+      image: "/competitor-ad-1.jpg",
+      score: "99/100",
+      spend: "$123,456",
+      status: "Scaling",
+    },
+    {
+      name: "Competitor B",
+      image: "/competitor-ad-2.jpg",
+      score: "87/100",
+      spend: "$89,200",
+      status: "Scaling",
+    },
+    {
+      name: "Competitor C",
+      image: "/competitor-ad-3.jpg",
+      score: "72/100",
+      spend: "$34,780",
+      status: "Testing",
+    },
+  ];
 
-  function handleDrop(e: DragEvent) {
-    e.preventDefault();
-    setDragActive(false);
-    const f = e.dataTransfer.files[0];
-    if (f?.type.startsWith("image/")) handleFile(f);
-  }
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!file) return;
-
-    setLoading(true);
-    setError("");
-    setData(null);
-    setStatus("Analyzing image with GPT-4o...");
-
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const res = await fetch(`${API_URL}/api/analyze`, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(
-          (body as { error?: string }).error || `Server error ${res.status}`
-        );
-      }
-
-      const json: AnalyzeResponse = await res.json();
-      setStatus("");
-      setData(json);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-      setStatus("");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const footerCols = [
+    { title: "Product", links: ["Image Search", "Ad Library", "Trending Products", "Pricing"] },
+    { title: "Company", links: ["About", "Blog", "Affiliate Program", "Press"] },
+    { title: "Resources", links: ["Help Center", "API Docs", "Chrome Extension", "Status"] },
+  ];
 
   return (
-    <main className="container">
-      <h1>StalkShip</h1>
-      <p className="subtitle">
-        Upload a product image to discover similar Facebook ads.
-      </p>
+    <main className="landing-shell">
+      <VisualNavbar />
 
-      <form onSubmit={handleSubmit}>
-        <div
-          className={`upload-zone ${dragActive ? "active" : ""}`}
-          onClick={() => inputRef.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragActive(true);
-          }}
-          onDragLeave={() => setDragActive(false)}
-          onDrop={handleDrop}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) handleFile(f);
-            }}
-          />
-          {preview ? (
-            <div className="preview-wrapper">
-              <img src={preview} alt="Preview" className="preview" />
-              <span className="file-name">{file?.name}</span>
-            </div>
-          ) : (
-            <p className="upload-hint">
-              Drop an image here, or <strong>click to browse</strong>
+      <section className="hero">
+        <div className="hero-grid-overlay" />
+        <div className="hero-fade" />
+        <div className="landing-container hero-inner">
+          <div>
+            <div className="hero-chip">AI-Powered Ad Intelligence</div>
+            <h1>
+              Drop an image. <span className="hero-blue">See every ad.</span>
+            </h1>
+            <p className="hero-copy">
+              Drag and drop any product image to discover advertisers, creatives, and pages
+              running active campaigns on the same product.
             </p>
-          )}
+            <div className="hero-actions">
+              <Link href="/dashboard" className="hero-btn hero-btn-primary">
+                Start Spying Free
+              </Link>
+              <a href="#" className="hero-btn hero-btn-secondary">
+                Watch Demo
+              </a>
+            </div>
+            <div className="hero-stats">
+              <div>
+                <strong>50M+</strong>
+                <span>Ads tracked</span>
+              </div>
+              <div>
+                <strong>180+</strong>
+                <span>Countries</span>
+              </div>
+              <div>
+                <strong>8.4K</strong>
+                <span>Active sellers</span>
+              </div>
+            </div>
+          </div>
+          <div className="hero-panel">
+            <div className="hero-panel-glow" />
+            <div className="hero-panel-card">
+              <div className="hero-panel-head">Live Dashboard Preview</div>
+              <ul>
+                <li>Image upload + OCR-first keyword extraction</li>
+                <li>Cross-region ad scraping with country=ALL</li>
+                <li>Direct links to ad library and advertiser pages</li>
+              </ul>
+              <Link href="/dashboard" className="hero-panel-cta">
+                Open Dashboard
+              </Link>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <button className="btn" type="submit" disabled={!file || loading}>
-          {loading && <span className="spinner" />}
-          {loading ? "Analyzing..." : "Analyze Image"}
-        </button>
-      </form>
-
-      {status && !error && <p className="status">{status}</p>}
-      {error && <p className="status error">{error}</p>}
-
-      {data && (
-        <div className="results">
-          <h2>Extracted Keywords</h2>
-          <div className="keywords">
-            {data.keywords.map((kw, i) => (
-              <span key={`${kw}-${i}`} className="keyword">
-                {kw}
-              </span>
+      <section className="landing-section">
+        <div className="landing-container">
+          <div className="landing-section-head">
+            <p>How It Works</p>
+            <h2>From product image to full ad intelligence in seconds</h2>
+          </div>
+          <div className="how-grid">
+            {howItWorks.map((item) => (
+              <article key={item.step} className="how-card">
+                <div className="how-card-top">
+                  <span className="how-icon">+</span>
+                  <span className="how-step">{item.step}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
             ))}
           </div>
+        </div>
+      </section>
 
-          <h2>Ad Results</h2>
-          {data.results.length === 0 && (
-            <p className="status">No matching ads found for those keywords.</p>
-          )}
-          <div className="results-grid">
-            {data.results.map((r) => (
-              <article key={`${r.ad.id}-${r.rank}`} className="card">
-                <div className="card-image-wrapper">
-                  <span className="card-rank">{r.rank}</span>
-                  {r.ad.imageUrl ? (
-                    <img
-                      src={r.ad.imageUrl}
-                      alt={r.ad.adTitle || "Ad image"}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        target.onerror = null;
-                        target.src =
-                          "https://placehold.co/600x400?text=Ad+Preview";
-                      }}
-                    />
-                  ) : (
-                    <div className="card-image-placeholder">
-                      <span>No Preview Available</span>
-                    </div>
-                  )}
-                </div>
-                <div className="card-body">
-                  <h3>{r.ad.pageName || r.ad.adTitle || "Unknown Page"}</h3>
-                  <div className="card-date">
-                    {r.ad.startDate ? `Started: ${r.ad.startDate}` : "Date unavailable"}
+      <section className="landing-section landing-section-muted">
+        <div className="landing-container">
+          <div className="landing-section-head">
+            <p>Live Ad Feed</p>
+            <h2>See what competitors are running right now.</h2>
+          </div>
+          <div className="live-grid">
+            {liveCards.map((card) => (
+              <article key={card.name} className="live-card">
+                <img
+                  className="live-card-banner"
+                  src={card.image}
+                  alt={`${card.name} ad creative`}
+                />
+                <div className="live-card-body">
+                  <div className="live-card-top">
+                    <h3>{card.name}</h3>
+                    <span>{card.status}</span>
                   </div>
-                  {r.ad.adBody && <p>{r.ad.adBody}</p>}
-                  <div className="card-footer">
-                    <span className="score-badge">{r.score}/100</span>
-                    <div className="card-actions">
-                      {r.ad.adLibraryUrl && (
-                        <a
-                          className="card-btn card-btn-primary"
-                          href={r.ad.adLibraryUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <ExternalLinkIcon />
-                          <span>View Ad</span>
-                        </a>
-                      )}
-                      {(r.ad.pageUrl || r.ad.adUrl) && (
-                        <a
-                          className="card-btn card-btn-secondary"
-                          href={r.ad.pageUrl || r.ad.adUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <ExternalLinkIcon />
-                          <span>Visit Page</span>
-                        </a>
-                      )}
-                    </div>
+                  <div className="live-card-row">
+                    <strong>{card.score}</strong>
+                    <strong>{card.spend}</strong>
+                  </div>
+                  <div className="live-card-row live-muted">
+                    <span>Similarity Score</span>
+                    <span>Est. Ad Spend</span>
+                  </div>
+                  <div className="live-card-actions">
+                    <button>View Ad</button>
+                    <button>Visit Store</button>
                   </div>
                 </div>
               </article>
             ))}
           </div>
         </div>
-      )}
+      </section>
+
+      <section className="landing-section">
+        <div className="landing-container">
+          <div className="cta-card">
+            <h2>Stop guessing. Start spying.</h2>
+            <p>
+              Join thousands of operators using StalkShip to validate products and monitor
+              real ad activity faster.
+            </p>
+            <div className="hero-actions">
+              <Link href="/dashboard" className="hero-btn hero-btn-primary">
+                Start Free - No Card Required
+              </Link>
+              <a href="#" className="hero-btn hero-btn-secondary">
+                See Pricing
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <div className="landing-container">
+          <div className="footer-grid">
+            <div>
+              <div className="vp-brand">
+                <div className="vp-brand-mark">S</div>
+                <span className="vp-brand-text">StalkShip</span>
+              </div>
+              <p className="footer-note">
+                The ad intelligence platform for dropshippers and ecom brands.
+              </p>
+            </div>
+            {footerCols.map((col) => (
+              <div key={col.title}>
+                <p className="footer-title">{col.title}</p>
+                <ul className="footer-links">
+                  {col.links.map((link) => (
+                    <li key={link}>
+                      <a href="#">{link}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="footer-bottom">
+            <p>© 2026 StalkShip. All rights reserved.</p>
+            <div>
+              <a href="#">Privacy</a>
+              <a href="#">Terms</a>
+              <a href="#">Cookies</a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }
