@@ -132,17 +132,14 @@ export default function DashboardPage() {
     }
   }
 
-  const advertisers = data
-    ? new Set(
-        data.results.map((r) => r.ad.pageName || r.ad.pageUrl || r.ad.id || "unknown")
-      ).size
-    : 0;
-  const videoAds = data
-    ? data.results.filter((r) => r.ad.mediaType.toUpperCase().includes("VIDEO")).length
-    : 0;
-  const carouselAds = data
-    ? data.results.filter((r) => r.ad.isCarousel).length
-    : 0;
+  const safeResults = data?.results ?? [];
+  const advertisers = new Set(
+    safeResults.map((r) => r.ad.pageName || r.ad.pageUrl || r.ad.id || "unknown")
+  ).size;
+  const videoAds = safeResults.filter((r) =>
+    (r.ad.mediaType ?? "").toUpperCase().includes("VIDEO")
+  ).length;
+  const carouselAds = safeResults.filter((r) => r.ad.isCarousel).length;
 
   return (
     <main className="dashboard-shell">
@@ -209,7 +206,7 @@ export default function DashboardPage() {
               <div>
                 <h2>Results</h2>
                 <p>
-                  {data.results.length} ads found across {advertisers} advertisers
+                  {safeResults.length} ads found across {advertisers} advertisers
                 </p>
               </div>
             </div>
@@ -217,7 +214,7 @@ export default function DashboardPage() {
             <div className="stats-row">
               <div className="stat-card">
                 <span>Ads</span>
-                <strong>{data.results.length}</strong>
+                <strong>{safeResults.length}</strong>
               </div>
               <div className="stat-card">
                 <span>Advertisers</span>
@@ -234,19 +231,19 @@ export default function DashboardPage() {
             </div>
 
             <div className="keywords">
-              {data.keywords.map((kw, i) => (
+              {(data?.keywords ?? []).map((kw, i) => (
                 <span key={`${kw}-${i}`} className="keyword">
                   {kw}
                 </span>
               ))}
             </div>
 
-            {data.results.length === 0 && (
+            {safeResults.length === 0 && (
               <p className="status">No matching ads found for those keywords.</p>
             )}
 
             <div className="results-grid">
-              {data.results.map((r) => (
+              {safeResults.map((r) => (
                 <article key={`${r.ad.id}-${r.rank}`} className="card">
                   <div className="card-image-wrapper">
                     <span className="card-rank">{r.rank}</span>
